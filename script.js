@@ -12,7 +12,8 @@ const SCENE = {
 
 // ===== ของขวัญ: แก้ข้อความและรูปตรงนี้ =====
 const GIFT = {
-  santaHello: 'โฮ่ โฮ่ โฮ่!\nมีของขวัญมาส่งจ้า',
+  santaHello: 'โฮ่ โฮ่ โฮ่!',
+  // santaHello: 'โฮ่ โฮ่ โฮ่!\nมีของขวัญมาส่งจ้า',
   santaOpen: 'แตะเปิดกล่องเลย!',
   card: {
     to: 'ถึง Ploy',
@@ -20,7 +21,7 @@ const GIFT = {
     message: 'ขอบคุณที่อยู่ข้างๆ กันมาตลอดนะ\nคริสต์มาสปีนี้ไม่ขออะไรแล้ว\nเพราะของขวัญที่ดีที่สุด\nคือการได้มีเธอ',
     from: 'รักเธอที่สุด, Toffy',
   },
-  flowerNote: 'ดอกไม้ช่อนี้ให้เธอคนเดียวเลยนะ',
+  // flowerNote: 'ดอกไม้ช่อนี้ให้เธอคนเดียวเลยนะ',
   photos: [
     { src: 'img/pic1.jpg', caption: 'เธอกับเค้า' },
     { src: 'img/pic2.jpg', caption: 'รอยยิ้มที่ชอบที่สุด' },
@@ -863,6 +864,7 @@ GIFT.photos.forEach(({ src, caption }) => {
   leaf.querySelector('p').textContent = caption;
   const img = leaf.querySelector('img');
   img.alt = caption;
+  img.decoding = 'async';             // large phone photos must not freeze the page turn
   img.onerror = () => {               // picture not there yet: say which file belongs here
     const note = document.createElement('div');
     note.className = 'missing';
@@ -884,19 +886,28 @@ byId('albumView').addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') albumBook.go(albumBook.page - 1);
 });
 
-byId('flowerNote').textContent = GIFT.flowerNote;
+// byId('flowerNote').textContent = GIFT.flowerNote;
 
 // ---------- Opening and closing the treats ----------
+// phones from before 2022 have no <dialog> support; the plain attribute still shows the view there
+function openView(view) {
+  if (view.showModal) view.showModal();
+  else view.setAttribute('open', '');
+}
+function closeView(view) {
+  if (view.close) view.close();
+  else view.removeAttribute('open');
+}
 document.querySelectorAll('.treat').forEach(btn => {
   btn.onclick = () => {
     cardBook.go(0);                   // always start from the cover
     albumBook.go(0);
-    byId(btn.dataset.open).showModal();
+    openView(byId(btn.dataset.open));
   };
 });
 document.querySelectorAll('.view').forEach(view => {
-  view.querySelector('.close').onclick = () => view.close();
-  view.onclick = e => { if (e.target === view) view.close(); };   // tap outside
+  view.querySelector('.close').onclick = () => closeView(view);
+  view.onclick = e => { if (e.target === view) closeView(view); };   // tap outside
 });
 
 santaVisit();

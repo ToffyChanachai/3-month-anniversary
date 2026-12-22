@@ -4,6 +4,24 @@
   box-sizing: border-box;
 }
 
+/* 1% of the height that is really visible, so nothing hides behind the mobile address bar */
+:root {
+  --vh: 1vh;
+}
+
+@supports (height: 1dvh) {
+  :root {
+    --vh: 1dvh;
+  }
+}
+
+html,
+body {
+  overscroll-behavior: none;    /* no pull-to-refresh by accident */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -52,6 +70,7 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  touch-action: manipulation;   /* quick taps must not zoom the page */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -61,8 +80,8 @@ button {
 }
 
 .delivery {
-  --santa: min(36vh, 64vw, 340px);          /* Santa's height */
-  --box: min(17vh, 30vw, 150px);            /* gift box width */
+  --santa: min(calc(var(--vh) * 36), 64vw, 340px);          /* Santa's height */
+  --box: min(calc(var(--vh) * 17), 30vw, 150px);            /* gift box width */
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -84,7 +103,7 @@ button {
 .santa {
   position: absolute;
   left: calc(50% - var(--santa) * 0.82);
-  bottom: 4vh;
+  bottom: calc(var(--vh) * 4);
   width: calc(var(--santa) * 0.8125);
   height: var(--santa);
   transform: translateX(-100vw);
@@ -103,13 +122,25 @@ button {
 }
 
 .santa-body {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
   transform-origin: 50% 100%;
-  filter: drop-shadow(0 6px 8px rgba(60, 15, 50, 0.35));
   animation: breathe 2.6s ease-in-out infinite;
+}
+
+/* plain shadow on the snow: far lighter for phones than a filter */
+.santa::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  bottom: 1%;
+  width: 62%;
+  height: 6%;
+  border-radius: 50%;
+  background: rgba(90, 30, 75, 0.28);
 }
 
 .leg-back { transform-origin: 123px 234px; }
@@ -180,7 +211,7 @@ button {
   border-radius: 1.1em 1.1em 1.1em 0.2em;
   background: #fff7f3;
   color: #7a1d3c;
-  font-size: clamp(1rem, 2.4vh, 1.3rem);
+  font-size: clamp(1rem, calc(var(--vh) * 2.4), 1.3rem);
   line-height: 1.35;
   opacity: 0;
   transform: scale(0.6);
@@ -197,7 +228,7 @@ button {
 .gift {
   position: absolute;
   left: calc(50% + var(--santa) * 0.12);
-  bottom: 5vh;
+  bottom: calc(var(--vh) * 5);
   width: var(--box);
   height: calc(var(--box) * 0.86);
   visibility: hidden;
@@ -216,7 +247,7 @@ button {
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
   }
   40% {
-    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) - 16vh)) scale(0.8) rotate(-30deg);
+    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) - calc(var(--vh) * 16))) scale(0.8) rotate(-30deg);
     animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
   }
   66% { transform: scale(1.12, 0.84); animation-timing-function: ease-out; }
@@ -285,7 +316,7 @@ button {
 }
 
 .opened .gift {
-  bottom: max(9vh, 58px);
+  bottom: max(calc(var(--vh) * 9), 58px);
   left: calc(50% - var(--box) / 2);
   pointer-events: none;
   animation: none;
@@ -309,16 +340,16 @@ button {
 
 /* ---------- The three treats ---------- */
 .treats {
-  --t: min(20vw, 32vh, 210px);
+  --t: min(20vw, calc(var(--vh) * 32), 210px);
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(var(--box) + 13vh);
+  bottom: calc(var(--box) + calc(var(--vh) * 13));
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 2.5vh clamp(24px, 6vw, 84px);
+  gap: calc(var(--vh) * 2.5) clamp(24px, 6vw, 84px);
   visibility: hidden;
 }
 
@@ -341,7 +372,7 @@ button {
 .treat:nth-child(3) { --i: 2; }
 
 @keyframes rise {
-  from { transform: translateY(45vh) scale(0.05); opacity: 0; }
+  from { transform: translateY(calc(var(--vh) * 45)) scale(0.05); opacity: 0; }
   40% { opacity: 1; }
 }
 
@@ -360,8 +391,19 @@ button {
 
 @keyframes float { 50% { translate: 0 -8px; } }
 
-.treat:hover .treat-art {
-  transform: scale(1.06) rotate(-2deg);
+@media (hover: hover) {
+  .treat:hover .treat-art {
+    transform: scale(1.06) rotate(-2deg);
+  }
+
+  .pill:hover {
+    background: #e04058;
+  }
+}
+
+.treat:active .treat-art,
+.pill:active {
+  transform: scale(0.95);
 }
 
 .treat-name {
@@ -369,14 +411,14 @@ button {
   border-radius: 99px;
   background: #fff7f3;
   color: #7a1d3c;
-  font-size: clamp(1rem, 2.3vh, 1.2rem);
+  font-size: clamp(1rem, calc(var(--vh) * 2.3), 1.2rem);
   white-space: nowrap;
 }
 
 .replay {
   position: absolute;
   left: 50%;
-  bottom: max(1.2vh, env(safe-area-inset-bottom));
+  bottom: max(calc(var(--vh) * 1.2), env(safe-area-inset-bottom));
   min-height: 40px;
   padding: 0 1em;
   transform: translateX(-50%);
@@ -398,8 +440,8 @@ button {
 /* phones held upright: flowers on top, card and album below */
 @media (max-width: 600px) and (orientation: portrait) {
   .treats {
-    --t: min(42vw, 21vh);
-    gap: 2.5vh 12vw;
+    --t: min(42vw, calc(var(--vh) * 21));
+    gap: calc(var(--vh) * 2.5) 12vw;
   }
 
   .treat-flowers {
@@ -464,10 +506,12 @@ button {
 
 /* ---------- Opened treat (full screen) ---------- */
 .view {
-  --bw: min(78vw, 400px, 56vh);              /* page width */
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  --bw: min(78vw, 400px, calc(var(--vh) * 56));              /* page width */
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
   max-width: none;
   max-height: none;
   border: none;
@@ -476,12 +520,16 @@ button {
   background: rgba(29, 11, 38, 0.93);
 }
 
+.view:not([open]) {
+  display: none;
+}
+
 .view[open] {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3vh;
+  gap: calc(var(--vh) * 3);
   animation: view-in 0.35s ease-out;
 }
 
@@ -648,7 +696,6 @@ button {
   font-size: 1.1rem;
 }
 
-.pill:hover { background: #e04058; }
 .pill:disabled { opacity: 0.35; cursor: default; }
 
 .pill.round {
@@ -667,8 +714,8 @@ button {
 }
 
 .bouquet-big {
-  width: min(84vw, 52vh);
-  height: min(105vw, 65vh);
+  width: min(84vw, calc(var(--vh) * 52));
+  height: min(105vw, calc(var(--vh) * 65));
   transform-origin: 50% 100%;
   animation: sway 5s ease-in-out infinite;
 }
@@ -690,8 +737,16 @@ button {
 
 .flower-note {
   max-width: min(84vw, 26em);
-  font-size: clamp(1.1rem, 2.8vh, 1.5rem);
+  font-size: clamp(1.1rem, calc(var(--vh) * 2.8), 1.5rem);
   line-height: 1.5;
   text-align: center;
   white-space: pre-line;
+}
+
+/* short phone screens: keep the card and album clear of the close button */
+@media (orientation: portrait) and (max-height: 700px) {
+  .view {
+    --bw: min(78vw, calc((var(--vh) * 94 - 128px) / 1.3));
+    padding-top: 64px;
+  }
 }
