@@ -10,6 +10,27 @@ const SCENE = {
   sleighEvery: 24,      // seconds between sleigh fly-bys
 };
 
+// ===== ของขวัญ: แก้ข้อความและรูปตรงนี้ =====
+const GIFT = {
+  santaHello: 'โฮ่ โฮ่ โฮ่!\nมีของขวัญมาส่งจ้า',
+  santaOpen: 'แตะเปิดกล่องเลย!',
+  card: {
+    to: 'ถึง Ploy',
+    title: 'สุขสันต์วันครบรอบ\n3 เดือน',
+    message: 'ขอบคุณที่อยู่ข้างๆ กันมาตลอดนะ\nคริสต์มาสปีนี้ไม่ขออะไรแล้ว\nเพราะของขวัญที่ดีที่สุด\nคือการได้มีเธอ',
+    from: 'รักเธอที่สุด, Toffy',
+  },
+  flowerNote: 'ดอกไม้ช่อนี้ให้เธอคนเดียวเลยนะ',
+  photos: [
+    { src: 'img/pic1.jpg', caption: 'เธอกับเค้า' },
+    { src: 'img/pic2.jpg', caption: 'รอยยิ้มที่ชอบที่สุด' },
+    { src: 'img/pic3.jpg', caption: 'วันดีๆ ของเรา' },
+    { src: 'img/pic4.jpg', caption: 'อยู่ด้วยกันแล้วอุ่นใจ' },
+    { src: 'img/pic5.jpg', caption: 'อีกวันที่อยากจำไว้' },
+    { src: 'img/pic6.jpg', caption: 'ครบ 3 เดือนแล้วนะ' },
+  ],
+};
+
 const COLORS = {
   lights: ['#ffd27a', '#ff6f91', '#fff1d6', '#ff4d5e'],
   hearts: ['#ff8fab', '#ff5c7f', '#ffc2d1'],
@@ -544,7 +565,7 @@ function drawGarland(t) {
 
 // ---------- Santa's sleigh ----------
 const SLEIGH_TIME = 13;               // seconds to cross the sky
-let sleighStart = 3, nextSpark = 0;
+let sleighStart = Infinity, nextSpark = 0;   // takes off once Santa has delivered the gift
 
 function drawSleigh(t) {
   if (t < sleighStart) return;
@@ -682,3 +703,200 @@ function frame(now) {
 new ResizeObserver(layout).observe(staticCanvas.parentElement);
 layout();
 requestAnimationFrame(frame);
+
+// ===== Santa delivers the gift =====
+const byId = id => document.getElementById(id);
+const delivery = byId('delivery'), santa = byId('santa'), bubble = byId('bubble'), giftBox = byId('gift');
+const wait = ms => new Promise(done => setTimeout(done, ms));
+let visit = 0;                        // goes up on every replay, so an old run stops itself
+
+function say(text) {
+  bubble.style.whiteSpace = 'pre-line';
+  if (text) bubble.textContent = text;
+  bubble.classList.toggle('show', !!text);
+}
+
+async function santaVisit() {
+  const me = ++visit;
+  sleighStart = Infinity;
+  say('');
+  delivery.classList.remove('opened');
+  giftBox.className = 'gift';
+  santa.className = 'santa';
+  santa.offsetWidth;                  // jump back to the start without a transition
+
+  await wait(1200);
+  if (me !== visit) return;
+  santa.className = 'santa arrive walking';
+
+  await wait(4000);
+  if (me !== visit) return;
+  santa.className = 'santa arrive waving';
+  say(GIFT.santaHello);
+
+  await wait(2400);
+  if (me !== visit) return;
+  santa.className = 'santa arrive throwing';
+  say('');
+  await wait(300);
+  if (me !== visit) return;
+  // the gift starts at the sack, wherever that is on this screen
+  const s = santa.getBoundingClientRect(), g = giftBox.getBoundingClientRect();
+  giftBox.style.setProperty('--dx', s.left + s.width * 0.3 - (g.left + g.width / 2) + 'px');
+  giftBox.style.setProperty('--dy', s.top + s.height * 0.42 - (g.top + g.height / 2) + 'px');
+  giftBox.classList.add('tossed');
+
+  await wait(1600);
+  if (me !== visit) return;
+  santa.className = 'santa arrive';
+  giftBox.classList.add('ready');
+  say(GIFT.santaOpen);
+}
+
+giftBox.onclick = async () => {
+  if (!giftBox.classList.contains('ready') || delivery.classList.contains('opened')) return;
+  const me = visit;
+  say('');
+  delivery.classList.add('opened');
+  heartBurst();
+  santa.className = 'santa arrive walking leave';
+  await wait(5200);
+  if (me === visit) sleighStart = time + 0.5;     // and off he flies
+};
+
+byId('replay').onclick = santaVisit;
+
+function heartBurst() {
+  const r = giftBox.getBoundingClientRect();
+  for (let i = 0; i < 26; i++) {
+    const h = document.createElement('span');
+    h.className = 'burst';
+    h.textContent = '♥';
+    h.style.cssText = `left:${r.left + r.width / 2}px; top:${r.top}px; color:${pick([...COLORS.hearts, '#ffd27a'])}; font-size:${rand(14, 34)}px`;
+    delivery.appendChild(h);
+    const x = rand(-1, 1) * Math.min(W * 0.45, 360), y = -rand(0.15, 0.6) * H;
+    h.animate([
+      { transform: 'translate(-50%, 0) scale(0.2)', opacity: 1 },
+      { transform: `translate(${x * 0.8}px, ${y}px) scale(1) rotate(${rand(-40, 40)}deg)`, opacity: 1, offset: 0.45, easing: 'ease-in' },
+      { transform: `translate(${x}px, ${y * 0.3}px) scale(0.8)`, opacity: 0 },
+    ], { duration: rand(1600, 2600), easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)', fill: 'forwards' });
+    setTimeout(() => h.remove(), 2700);
+  }
+}
+
+// ---------- Bouquet, drawn once for the small and the large version ----------
+function bouquetSVG() {
+  const petals = (n, cy, r, turn) => Array.from({ length: n }, (_, i) =>
+    `<circle cy="${cy}" r="${r}" transform="rotate(${turn + i * 360 / n})"/>`).join('');
+  const rose = `<g fill="currentColor" stroke="#5a0a28" stroke-opacity=".22" stroke-width="1.6">
+      ${petals(6, -25, 20, 0)}${petals(5, -15, 17, 20)}${petals(4, -7, 12, 50)}</g>
+    <path d="M-9 2 C-8 -11 9 -12 9 0 C9 9 -4 9 -4 1 C-4 -4 4 -4 3 1" fill="none" stroke="#5a0a28" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>`;
+  const roses = [
+    [150, 58, 0.92, '#ff8fab'], [92, 84, 0.95, '#d23350'], [208, 84, 0.95, '#e84a63'],
+    [58, 136, 0.86, '#ffc2d1'], [242, 136, 0.86, '#ff8fab'], [150, 118, 1.12, '#fff0ea'],
+    [104, 160, 1, '#ff6f91'], [196, 160, 1, '#c42e49'], [150, 192, 0.9, '#ffb3c4'],
+  ];
+  const leaves = [[34, 96, -62], [66, 44, -38], [118, 18, -14], [184, 18, 14], [236, 44, 38], [266, 96, 62], [28, 170, -85], [272, 170, 85]];
+  const sprigs = [[40, 62], [92, 28], [150, 4], [208, 28], [260, 62], [20, 128], [280, 128]];
+  return `<svg viewBox="0 0 300 385" aria-hidden="true">
+    <path d="M22 150 L278 150 L176 330 L214 380 L86 380 L124 330Z" fill="#e9a3b2"/>
+    ${leaves.map(([x, y, a]) => `<path d="M0 34 C-19 10 -14 -14 0 -32 C14 -14 19 10 0 34Z" fill="#2c7462" stroke="#123a3b" stroke-opacity=".35" stroke-width="1.5" transform="translate(${x} ${y}) rotate(${a})"/>`).join('')}
+    ${sprigs.map(([x, y]) => `<g fill="#fff7f3"><circle cx="${x}" cy="${y}" r="5"/><circle cx="${x - 10}" cy="${y + 9}" r="4"/><circle cx="${x + 10}" cy="${y + 9}" r="4"/></g>`).join('')}
+    ${roses.map(([x, y, s, c], i) => `<g transform="translate(${x} ${y}) scale(${s})" color="${c}"><g class="bloom" style="--d:${0.15 + i * 0.13}s">${rose}</g></g>`).join('')}
+    <path d="M10 146 Q70 214 150 226 Q230 214 290 146 L176 328 L206 380 L94 380 L124 328Z" fill="#ffe3e4"/>
+    <path d="M10 146 Q70 214 150 226 L124 328 Z" fill="#fff3ee"/>
+    <path d="M122 318 H178 V338 H122Z" fill="#c42e49"/>
+    <path d="M150 328 C112 296 88 312 96 332 C102 350 130 344 150 328 C188 296 212 312 204 332 C198 350 170 344 150 328Z" fill="#d23350"/>
+    <path d="M144 332 L118 376 L132 372 L138 384 L152 336 L166 384 L172 370 L186 374 L158 332Z" fill="#b5263f"/>
+    <circle cx="150" cy="328" r="9" fill="#e84a63"/>
+  </svg>`;
+}
+document.querySelectorAll('.bouquet').forEach(el => { el.innerHTML = bouquetSVG(); });
+
+// ---------- Books: the card and the album turn pages the same way ----------
+function makeBook(root, onTurn) {
+  const leaves = [...root.querySelectorAll('.leaf')];
+  const book = { page: 0, last: leaves.length - 1 };
+
+  book.go = page => {
+    book.page = Math.max(0, Math.min(book.last, page));
+    leaves.forEach((leaf, i) => {
+      const turned = i < book.page;
+      leaf.classList.toggle('turned', turned);
+      leaf.style.zIndex = turned ? i + 1 : leaves.length - i;
+    });
+    root.classList.toggle('open', book.page > 0);
+    onTurn(book);
+  };
+
+  // tap to turn, or swipe either way
+  let startX = 0, swiped = false;
+  root.onpointerdown = e => { startX = e.clientX; swiped = false; };
+  root.onpointerup = e => {
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) < 35) return;
+    swiped = true;
+    book.go(book.page + (dx < 0 ? 1 : -1));
+  };
+  root.onclick = () => { if (!swiped) book.go(book.page === book.last ? 0 : book.page + 1); };
+
+  book.go(0);
+  return book;
+}
+
+// card
+const cardView = byId('cardView');
+for (const [cls, text] of [['l-to', GIFT.card.to], ['l-title', GIFT.card.title], ['l-msg', GIFT.card.message], ['l-from', GIFT.card.from]]) {
+  cardView.querySelector('.' + cls).textContent = text;
+}
+cardView.querySelector('.l-title').style.whiteSpace = 'pre-line';
+const cardBook = makeBook(byId('cardBook'), b => {
+  byId('cardToggle').textContent = b.page ? 'พับการ์ด' : 'เปิดการ์ด';
+});
+byId('cardToggle').onclick = () => cardBook.go(cardBook.page ? 0 : 1);
+
+// album: one leaf per photo
+GIFT.photos.forEach(({ src, caption }) => {
+  const leaf = document.createElement('div');
+  leaf.className = 'leaf';
+  leaf.innerHTML = '<div class="face photo-page"><div class="frame"><img alt="" draggable="false"></div><p></p></div><div class="face back lining"></div>';
+  leaf.querySelector('p').textContent = caption;
+  const img = leaf.querySelector('img');
+  img.alt = caption;
+  img.onerror = () => {               // picture not there yet: say which file belongs here
+    const note = document.createElement('div');
+    note.className = 'missing';
+    note.textContent = 'ใส่รูปไว้ที่ ' + src;
+    img.replaceWith(note);
+  };
+  img.src = src;
+  byId('albumBook').appendChild(leaf);
+});
+const albumBook = makeBook(byId('albumBook'), b => {
+  byId('albumCount').textContent = b.page ? `รูป ${b.page} / ${b.last}` : 'หน้าปก';
+  byId('albumPrev').disabled = b.page === 0;
+  byId('albumNext').disabled = b.page === b.last;
+});
+byId('albumPrev').onclick = () => albumBook.go(albumBook.page - 1);
+byId('albumNext').onclick = () => albumBook.go(albumBook.page + 1);
+byId('albumView').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') albumBook.go(albumBook.page + 1);
+  if (e.key === 'ArrowLeft') albumBook.go(albumBook.page - 1);
+});
+
+byId('flowerNote').textContent = GIFT.flowerNote;
+
+// ---------- Opening and closing the treats ----------
+document.querySelectorAll('.treat').forEach(btn => {
+  btn.onclick = () => {
+    cardBook.go(0);                   // always start from the cover
+    albumBook.go(0);
+    byId(btn.dataset.open).showModal();
+  };
+});
+document.querySelectorAll('.view').forEach(view => {
+  view.querySelector('.close').onclick = () => view.close();
+  view.onclick = e => { if (e.target === view) view.close(); };   // tap outside
+});
+
+santaVisit();

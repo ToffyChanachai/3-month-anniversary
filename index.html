@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#2a0f2b">
   <title>Merry Christmas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -16,10 +17,137 @@
     <canvas id="sceneLive"></canvas>
   </div>
 
-  <!-- ใส่เนื้อหาของหน้าตรงนี้ จะอยู่ด้านหน้าพื้นหลัง -->
   <main class="content">
+    <!-- ซานต้าเดินมาส่งของขวัญ (ลำดับเวลาอยู่ใน script.js) -->
+    <section class="delivery" id="delivery">
+      <div class="dim"></div>
 
+      <div class="santa" id="santa">
+        <p class="bubble" id="bubble" aria-live="polite"></p>
+        <svg class="santa-body" viewBox="0 0 260 320" aria-hidden="true">
+          <g class="sack">
+            <path d="M92 128 C60 118 14 150 10 206 C7 250 40 266 78 262 C112 258 124 226 118 186 C114 158 106 138 92 128Z" fill="#b9825a" />
+            <path d="M92 128 C60 118 14 150 10 206 C9 224 14 238 24 247 C20 196 46 152 92 128Z" fill="#d09a6e" />
+            <path d="M84 122 L104 112 L108 130 L92 136Z" fill="#a06c48" />
+            <path d="M52 196 c-3-9-19-7-17 5 c1 9 12 14 17 21 c5-7 16-12 17-21 c2-12-14-14-17-5Z" fill="#d23350" />
+          </g>
+          <g class="leg leg-back">
+            <rect x="106" y="226" width="34" height="52" rx="12" fill="#a51f38" />
+            <path d="M104 268 h36 v18 h12 q10 2 10 18 h-58Z" fill="#2b1730" />
+          </g>
+          <g class="leg leg-front">
+            <rect x="142" y="226" width="34" height="52" rx="12" fill="#bb2841" />
+            <path d="M140 268 h36 v18 h12 q10 2 10 18 h-58Z" fill="#38203e" />
+          </g>
+          <path d="M100 132 C74 160 74 216 82 244 Q140 262 198 244 C208 210 202 160 180 132Z" fill="#d23350" />
+          <path d="M100 132 C74 160 74 216 82 244 Q98 249 114 251 C100 212 102 166 122 132Z" fill="#b5263f" />
+          <path d="M80 234 Q140 254 200 234 L200 252 Q140 272 80 252Z" fill="#fff3ee" />
+          <path d="M79 200 Q140 219 203 200 L203 216 Q140 236 79 216Z" fill="#2b1730" />
+          <rect x="133" y="205" width="28" height="24" rx="4" fill="none" stroke="#ffd27a" stroke-width="5" />
+          <g class="arm-back">
+            <path d="M108 150 C92 156 84 144 90 128" fill="none" stroke="#a51f38" stroke-width="25" stroke-linecap="round" />
+            <circle cx="93" cy="122" r="14" fill="#1b5349" />
+          </g>
+          <g class="head">
+            <circle cx="146" cy="88" r="38" fill="#ffd3bd" />
+            <path d="M104 88 C98 140 126 176 152 176 C180 176 198 140 188 92 C180 106 168 108 158 104 C148 112 126 108 118 94 C112 92 108 88 104 88Z" fill="#fff7f3" />
+            <path d="M126 104 C134 94 148 96 154 102 C160 96 174 94 182 102 C176 114 162 114 154 108 C146 114 132 114 126 104Z" fill="#ffe6de" />
+            <circle cx="156" cy="95" r="7.5" fill="#f58f86" />
+            <circle cx="130" cy="96" r="7" fill="#ff9f9c" opacity=".6" />
+            <circle cx="179" cy="94" r="6" fill="#ff9f9c" opacity=".6" />
+            <path class="eyes" d="M136 84 q5 -7 10 0 M164 83 q5 -7 10 0" fill="none" stroke="#38203e" stroke-width="4" stroke-linecap="round" />
+            <path d="M108 66 C108 24 150 6 178 28 C194 40 192 56 188 66 Q146 48 108 66Z" fill="#d23350" />
+            <path d="M126 28 C104 14 74 30 68 66 C84 48 100 46 112 56Z" fill="#b5263f" />
+            <circle cx="68" cy="70" r="13" fill="#fff7f3" />
+            <path d="M104 74 Q146 48 192 72" fill="none" stroke="#fff7f3" stroke-width="17" stroke-linecap="round" />
+          </g>
+          <g class="arm-front">
+            <path d="M180 152 Q204 164 208 194" fill="none" stroke="#e04058" stroke-width="27" stroke-linecap="round" />
+            <path d="M194 197 L222 192" stroke="#fff3ee" stroke-width="13" stroke-linecap="round" />
+            <circle cx="211" cy="212" r="15" fill="#2c7462" />
+            <circle cx="199" cy="206" r="7" fill="#2c7462" />
+          </g>
+        </svg>
+      </div>
+
+      <button class="gift" id="gift" aria-label="เปิดกล่องของขวัญ">
+        <span class="gift-glow"></span>
+        <span class="gift-box"></span>
+        <span class="gift-lid">
+          <svg viewBox="0 0 100 50" aria-hidden="true">
+            <path d="M50 46 C20 48 4 34 12 16 C20 0 44 14 50 46Z M50 46 C80 48 96 34 88 16 C80 0 56 14 50 46Z" fill="#ffe2a6" />
+            <path d="M50 46 C32 44 20 34 22 24 C28 18 42 28 50 46Z M50 46 C68 44 80 34 78 24 C72 18 58 28 50 46Z" fill="#e0b263" />
+            <circle cx="50" cy="42" r="8" fill="#fff1d6" />
+          </svg>
+        </span>
+      </button>
+
+      <!-- ของ 3 อย่างในกล่อง -->
+      <div class="treats" id="treats">
+        <button class="treat" data-open="cardView">
+          <span class="treat-art mini cover-card">
+            <b>3</b><i>Months</i>
+          </span>
+          <span class="treat-name">การ์ดครบรอบ</span>
+        </button>
+        <button class="treat treat-flowers" data-open="flowerView">
+          <span class="treat-art bouquet"></span>
+          <span class="treat-name">ช่อดอกไม้</span>
+        </button>
+        <button class="treat" data-open="albumView">
+          <span class="treat-art mini cover-album">
+            <b>Our Album</b>
+          </span>
+          <span class="treat-name">สมุดภาพ</span>
+        </button>
+      </div>
+
+      <button class="replay" id="replay">ให้ซานต้ามาอีกรอบ</button>
+    </section>
   </main>
+
+  <!-- การ์ดครบรอบ 3 เดือน -->
+  <dialog class="view" id="cardView" aria-label="การ์ดครบรอบ 3 เดือน">
+    <div class="book" id="cardBook">
+      <div class="leaf">
+        <div class="face cover-card"><b>3</b><i>Months</i></div>
+        <div class="face back lining"></div>
+      </div>
+      <div class="leaf">
+        <div class="face letter">
+          <p class="l-to"></p>
+          <h2 class="l-title"></h2>
+          <p class="l-msg"></p>
+          <p class="l-from"></p>
+        </div>
+      </div>
+    </div>
+    <div class="controls"><button class="pill" id="cardToggle">เปิดการ์ด</button></div>
+    <button class="close" aria-label="ปิด">✕</button>
+  </dialog>
+
+  <!-- ช่อดอกไม้ -->
+  <dialog class="view" id="flowerView" aria-label="ช่อดอกไม้">
+    <div class="bouquet bouquet-big"></div>
+    <p class="flower-note" id="flowerNote"></p>
+    <button class="close" aria-label="ปิด">✕</button>
+  </dialog>
+
+  <!-- สมุดแฟ้มรูปภาพ -->
+  <dialog class="view" id="albumView" aria-label="สมุดภาพ">
+    <div class="book" id="albumBook">
+      <div class="leaf">
+        <div class="face cover-album"><b>Our Album</b></div>
+        <div class="face back lining"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="pill round" id="albumPrev" aria-label="หน้าก่อนหน้า">‹</button>
+      <span id="albumCount" aria-live="polite"></span>
+      <button class="pill round" id="albumNext" aria-label="หน้าถัดไป">›</button>
+    </div>
+    <button class="close" aria-label="ปิด">✕</button>
+  </dialog>
 
   <script src="script.js"></script>
 </body>
