@@ -636,7 +636,8 @@ button {
 
 .cover-album .photo-icon {
   width: 11em;
-  margin-left: 1.6em;           /* centred on the cover, not counting the spine */
+  margin-left: 1.6em;
+  /* centred on the cover, not counting the spine */
 }
 
 /* ---------- Opened treat (full screen) ---------- */
