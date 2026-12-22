@@ -1,0 +1,46 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #2a0f2b;
+  color: #fff3ee;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+/* ---------- Background scene ---------- */
+.scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;               /* stays put when the mobile address bar hides */
+  overflow: hidden;
+  pointer-events: none;         /* never blocks clicks on the page */
+  /* winter dusk: berry night melting into a rose and peach horizon */
+  background: linear-gradient(180deg,
+      #1d0b26 0%,
+      #45163c 26%,
+      #8a2f52 48%,
+      #d4676b 64%,
+      #f7b592 78%);
+}
+
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Page content, in front of the scene ---------- */
+.content {
+  position: relative;
+  z-index: 1;
+}
