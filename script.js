@@ -23,12 +23,12 @@ const GIFT = {
   },
   // flowerNote: 'ดอกไม้ช่อนี้ให้เธอคนเดียวเลยนะ',
   photos: [
-    { src: 'img/pic1.jpg', caption: 'เธอกับเค้า' },
-    { src: 'img/pic2.jpg', caption: 'รอยยิ้มที่ชอบที่สุด' },
-    { src: 'img/pic3.jpg', caption: 'วันดีๆ ของเรา' },
-    { src: 'img/pic4.jpg', caption: 'อยู่ด้วยกันแล้วอุ่นใจ' },
-    { src: 'img/pic5.jpg', caption: 'อีกวันที่อยากจำไว้' },
-    { src: 'img/pic6.jpg', caption: 'ครบ 3 เดือนแล้วนะ' },
+    { src: 'img/pic1.jpg', /*caption: 'เธอกับเค้า'*/ },
+    { src: 'img/pic2.jpg', /*caption: 'รอยยิ้มที่ชอบที่สุด'*/ },
+    { src: 'img/pic3.jpg', /*caption: 'วันดีๆ ของเรา'*/ },
+    { src: 'img/pic4.jpg', /*caption: 'อยู่ด้วยกันแล้วอุ่นใจ'*/ },
+    { src: 'img/pic5.jpg', /*caption: 'อีกวันที่อยากจำไว้'*/ },
+    { src: 'img/pic6.jpg', /*caption: 'ครบ 3 เดือนแล้วนะ'*/ },
   ],
 };
 
@@ -861,9 +861,9 @@ GIFT.photos.forEach(({ src, caption }) => {
   const leaf = document.createElement('div');
   leaf.className = 'leaf';
   leaf.innerHTML = '<div class="face photo-page"><div class="frame"><img alt="" draggable="false"></div><p></p></div><div class="face back lining"></div>';
-  leaf.querySelector('p').textContent = caption;
+  // leaf.querySelector('p').textContent = caption;
   const img = leaf.querySelector('img');
-  img.alt = caption;
+  // img.alt = caption;
   img.decoding = 'async';             // large phone photos must not freeze the page turn
   img.onerror = () => {               // picture not there yet: say which file belongs here
     const note = document.createElement('div');
