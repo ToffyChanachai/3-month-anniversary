@@ -17,7 +17,8 @@
 
 html,
 body {
-  overscroll-behavior: none;    /* no pull-to-refresh by accident */
+  overscroll-behavior: none;
+  /* no pull-to-refresh by accident */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -38,9 +39,11 @@ body {
   z-index: 0;
   width: 100%;
   height: 100vh;
-  height: 100lvh;               /* stays put when the mobile address bar hides */
+  height: 100lvh;
+  /* stays put when the mobile address bar hides */
   overflow: hidden;
-  pointer-events: none;         /* never blocks clicks on the page */
+  pointer-events: none;
+  /* never blocks clicks on the page */
   /* winter dusk: berry night melting into a rose and peach horizon */
   background: linear-gradient(180deg,
       #1d0b26 0%,
@@ -70,7 +73,8 @@ button {
   background: none;
   border: none;
   cursor: pointer;
-  touch-action: manipulation;   /* quick taps must not zoom the page */
+  touch-action: manipulation;
+  /* quick taps must not zoom the page */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -80,8 +84,10 @@ button {
 }
 
 .delivery {
-  --santa: min(calc(var(--vh) * 36), 64vw, 340px);          /* Santa's height */
-  --box: min(calc(var(--vh) * 17), 30vw, 150px);            /* gift box width */
+  --santa: min(calc(var(--vh) * 36), 64vw, 340px);
+  /* Santa's height */
+  --box: min(calc(var(--vh) * 17), 30vw, 150px);
+  /* gift box width */
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -143,62 +149,155 @@ button {
   background: rgba(90, 30, 75, 0.28);
 }
 
-.leg-back { transform-origin: 123px 234px; }
-.leg-front { transform-origin: 159px 234px; }
-.arm-front { transform-origin: 180px 154px; }
-.sack { transform-origin: 92px 128px; }
-.head { transform-origin: 146px 128px; }
+.leg-back {
+  transform-origin: 123px 234px;
+}
 
-.walking .santa-body { animation: waddle 0.72s ease-in-out infinite; }
-.walking .leg-back { animation: step 0.72s ease-in-out infinite; }
-.walking .leg-front { animation: step 0.72s ease-in-out -0.36s infinite; }
-.walking .arm-front { animation: step 0.72s ease-in-out infinite; }
-.walking .sack { animation: swing 0.72s ease-in-out infinite; }
+.leg-front {
+  transform-origin: 159px 234px;
+}
 
-.waving .arm-front { animation: wave 0.7s ease-in-out infinite alternate; }
-.waving .head { animation: laugh 0.35s ease-in-out infinite alternate; }
+.arm-front {
+  transform-origin: 180px 154px;
+}
 
-.throwing .arm-front { animation: throw 0.9s ease-out; }
-.throwing .santa-body { animation: hop 0.9s ease-out; }
+.sack {
+  transform-origin: 92px 128px;
+}
 
-@keyframes breathe { 50% { transform: scale(1.012, 0.988); } }
+.head {
+  transform-origin: 146px 128px;
+}
+
+.walking .santa-body {
+  animation: waddle 0.72s ease-in-out infinite;
+}
+
+.walking .leg-back {
+  animation: step 0.72s ease-in-out infinite;
+}
+
+.walking .leg-front {
+  animation: step 0.72s ease-in-out -0.36s infinite;
+}
+
+.walking .arm-front {
+  animation: step 0.72s ease-in-out infinite;
+}
+
+.walking .sack {
+  animation: swing 0.72s ease-in-out infinite;
+}
+
+.waving .arm-front {
+  animation: wave 0.7s ease-in-out infinite alternate;
+}
+
+.waving .head {
+  animation: laugh 0.35s ease-in-out infinite alternate;
+}
+
+.throwing .arm-front {
+  animation: throw 0.9s ease-out;
+}
+
+.throwing .santa-body {
+  animation: hop 0.9s ease-out;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.012, 0.988);
+  }
+}
 
 @keyframes waddle {
-  0%, 100% { transform: rotate(-3deg); }
-  25%, 75% { transform: translateY(-3%); }
-  50% { transform: rotate(3deg); }
+
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  25%,
+  75% {
+    transform: translateY(-3%);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
 }
 
 @keyframes step {
-  0%, 100% { transform: rotate(24deg); }
-  50% { transform: rotate(-24deg); }
+
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+
+  50% {
+    transform: rotate(-24deg);
+  }
 }
 
 @keyframes swing {
-  0%, 100% { transform: rotate(4deg); }
-  50% { transform: rotate(-5deg); }
+
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+
+  50% {
+    transform: rotate(-5deg);
+  }
 }
 
 @keyframes wave {
-  from { transform: rotate(-88deg); }
-  to { transform: rotate(-118deg); }
+  from {
+    transform: rotate(-88deg);
+  }
+
+  to {
+    transform: rotate(-118deg);
+  }
 }
 
 @keyframes laugh {
-  from { transform: rotate(-2deg); }
-  to { transform: rotate(3deg) translateY(2px); }
+  from {
+    transform: rotate(-2deg);
+  }
+
+  to {
+    transform: rotate(3deg) translateY(2px);
+  }
 }
 
 @keyframes throw {
-  0% { transform: rotate(0); }
-  30% { transform: rotate(60deg); }
-  60% { transform: rotate(-110deg); }
-  100% { transform: rotate(0); }
+  0% {
+    transform: rotate(0);
+  }
+
+  30% {
+    transform: rotate(60deg);
+  }
+
+  60% {
+    transform: rotate(-110deg);
+  }
+
+  100% {
+    transform: rotate(0);
+  }
 }
 
 @keyframes hop {
-  30% { transform: scale(1.05, 0.93); }
-  55% { transform: translateY(-5%) scale(0.98, 1.04); }
+  30% {
+    transform: scale(1.05, 0.93);
+  }
+
+  55% {
+    transform: translateY(-5%) scale(0.98, 1.04);
+  }
 }
 
 .bubble {
@@ -246,14 +345,29 @@ button {
     transform: translate(var(--dx), var(--dy)) scale(0.1) rotate(-160deg);
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
   }
+
   40% {
     transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) - calc(var(--vh) * 16))) scale(0.8) rotate(-30deg);
     animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
   }
-  66% { transform: scale(1.12, 0.84); animation-timing-function: ease-out; }
-  80% { transform: translateY(-14%) scale(0.97, 1.04); animation-timing-function: ease-in; }
-  92% { transform: scale(1.04, 0.95); }
-  100% { transform: none; }
+
+  66% {
+    transform: scale(1.12, 0.84);
+    animation-timing-function: ease-out;
+  }
+
+  80% {
+    transform: translateY(-14%) scale(0.97, 1.04);
+    animation-timing-function: ease-in;
+  }
+
+  92% {
+    transform: scale(1.04, 0.95);
+  }
+
+  100% {
+    transform: none;
+  }
 }
 
 /* 4: waiting to be tapped */
@@ -263,9 +377,22 @@ button {
 }
 
 @keyframes nudge {
-  0%, 60%, 100% { transform: none; }
-  68%, 84% { transform: rotate(-5deg) scale(1.05); }
-  76%, 92% { transform: rotate(5deg) scale(1.05); }
+
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  68%,
+  84% {
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  76%,
+  92% {
+    transform: rotate(5deg) scale(1.05);
+  }
 }
 
 .gift-box,
@@ -368,12 +495,23 @@ button {
   animation: rise 1s cubic-bezier(0.2, 1.2, 0.4, 1) calc(0.35s + var(--i, 0) * 0.22s) both;
 }
 
-.treat:nth-child(2) { --i: 1; }
-.treat:nth-child(3) { --i: 2; }
+.treat:nth-child(2) {
+  --i: 1;
+}
+
+.treat:nth-child(3) {
+  --i: 2;
+}
 
 @keyframes rise {
-  from { transform: translateY(calc(var(--vh) * 45)) scale(0.05); opacity: 0; }
-  40% { opacity: 1; }
+  from {
+    transform: translateY(calc(var(--vh) * 45)) scale(0.05);
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 1;
+  }
 }
 
 .treat-art {
@@ -389,7 +527,11 @@ button {
   height: calc(var(--t) * 1.2);
 }
 
-@keyframes float { 50% { translate: 0 -8px; } }
+@keyframes float {
+  50% {
+    translate: 0 -8px;
+  }
+}
 
 @media (hover: hover) {
   .treat:hover .treat-art {
@@ -492,21 +634,15 @@ button {
     #1b5349;
 }
 
-.cover-album b {
-  margin-left: 0.7em;
-  padding: 0.7em 0.8em;
-  border: 0.12em solid #ffe2a6;
-  background: #fff7f3;
-  color: #1b5349;
-  font-size: 1.9em;
-  font-weight: 400;
-  line-height: 1.1;
-  text-align: center;
+.cover-album .photo-icon {
+  width: 11em;
+  margin-left: 1.6em;           /* centred on the cover, not counting the spine */
 }
 
 /* ---------- Opened treat (full screen) ---------- */
 .view {
-  --bw: min(78vw, 400px, calc(var(--vh) * 56));              /* page width */
+  --bw: min(78vw, 400px, calc(var(--vh) * 56));
+  /* page width */
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -537,7 +673,11 @@ button {
   background: none;
 }
 
-@keyframes view-in { from { opacity: 0; } }
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
 
 .close {
   position: absolute;
@@ -600,7 +740,8 @@ button {
 }
 
 /* wide screens have room for the turned page as well, so centre the whole spread */
-@media (min-width: 860px), (orientation: landscape) and (max-height: 500px) {
+@media (min-width: 860px),
+(orientation: landscape) and (max-height: 500px) {
   .book.open {
     transform: translateX(50%);
   }
@@ -696,7 +837,10 @@ button {
   font-size: 1.1rem;
 }
 
-.pill:disabled { opacity: 0.35; cursor: default; }
+.pill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 
 .pill.round {
   width: 46px;
@@ -721,8 +865,15 @@ button {
 }
 
 @keyframes sway {
-  0%, 100% { transform: rotate(-1.6deg); }
-  50% { transform: rotate(1.6deg); }
+
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+
+  50% {
+    transform: rotate(1.6deg);
+  }
 }
 
 .bouquet-big .bloom {
@@ -732,7 +883,9 @@ button {
 }
 
 @keyframes bloom {
-  from { transform: scale(0) rotate(-90deg); }
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
 }
 
 .flower-note {
