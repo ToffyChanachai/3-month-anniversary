@@ -465,34 +465,40 @@ button {
   line-height: 1;
 }
 
-/* ---------- The three treats ---------- */
+/* ---------- The three treats: a ring that spins to bring one to the front ---------- */
+.delivery {
+  /* top edge of the opened box, the selector is stacked on it */
+  --shelf: calc(max(calc(var(--vh) * 9), 58px) + var(--box) * 0.62);
+}
+
 .treats {
-  --t: min(20vw, calc(var(--vh) * 32), 210px);
+  --t: min(calc(var(--vh) * 38), 320px);
+  /* radius of the ring */
+  --ring: calc(var(--t) * 1.15);
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(var(--box) + calc(var(--vh) * 13));
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-end;
-  gap: calc(var(--vh) * 2.5) clamp(24px, 6vw, 84px);
+  bottom: calc(var(--shelf) + 62px + max(0px, var(--vh) * 14 - 84px));
+  height: calc(var(--t) * 1.22);
   visibility: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .opened .treats {
   visibility: visible;
-}
-
-.treat {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
   pointer-events: auto;
+  animation: rise 1.1s cubic-bezier(0.2, 1, 0.4, 1) 0.35s both;
 }
 
-.opened .treat {
-  animation: rise 1s cubic-bezier(0.2, 1.2, 0.4, 1) calc(0.35s + var(--i, 0) * 0.22s) both;
+/* script.js moves each one around the ring */
+.treat {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  touch-action: none;
 }
 
 .treat:nth-child(2) {
@@ -505,13 +511,58 @@ button {
 
 @keyframes rise {
   from {
-    transform: translateY(calc(var(--vh) * 45)) scale(0.05);
+    transform: translateY(calc(var(--vh) * 40)) scale(0.05);
     opacity: 0;
   }
 
   40% {
     opacity: 1;
   }
+}
+
+.picker {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--shelf) + 8px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.opened .picker {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.5s 1.1s;
+}
+
+.dots {
+  display: flex;
+}
+
+.dots button {
+  width: 28px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+}
+
+.dots button::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff3ee;
+  opacity: 0.45;
+  transition: transform 0.25s, opacity 0.25s;
+}
+
+.dots button[aria-current="true"]::before {
+  opacity: 1;
+  transform: scale(1.4);
 }
 
 .treat-art {
@@ -534,7 +585,7 @@ button {
 }
 
 @media (hover: hover) {
-  .treat:hover .treat-art {
+  .treat.front:hover .treat-art {
     transform: scale(1.06) rotate(-2deg);
   }
 
@@ -579,16 +630,11 @@ button {
   transition: opacity 0.6s 2s;
 }
 
-/* phones held upright: flowers on top, card and album below */
+/* phones held upright: tighter ring, so the side gifts stay on screen */
 @media (max-width: 600px) and (orientation: portrait) {
   .treats {
-    --t: min(42vw, calc(var(--vh) * 21));
-    gap: calc(var(--vh) * 2.5) 12vw;
-  }
-
-  .treat-flowers {
-    order: -1;
-    margin: 0 20vw;
+    --t: min(56vw, calc(var(--vh) * 36));
+    --ring: min(calc(var(--t) * 0.95), 41vw);
   }
 }
 

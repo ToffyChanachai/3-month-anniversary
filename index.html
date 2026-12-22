@@ -93,18 +93,18 @@
       </button>
 
       <!-- ของ 3 อย่างในกล่อง -->
-      <div class="treats" id="treats">
-        <button class="treat" data-open="cardView">
+      <div class="treats" id="treats" role="group" aria-label="เลือกของขวัญ">
+        <button class="treat" data-open="cardView" aria-label="การ์ดครบรอบ">
           <span class="treat-art mini cover-card">
             <b>3</b><i>Months</i>
           </span>
           <!-- <span class="treat-name">การ์ดครบรอบ</span> -->
         </button>
-        <button class="treat treat-flowers" data-open="flowerView">
+        <button class="treat treat-flowers" data-open="flowerView" aria-label="ช่อดอกไม้">
           <span class="treat-art bouquet"></span>
           <!-- <span class="treat-name">ช่อดอกไม้</span> -->
         </button>
-        <button class="treat" data-open="albumView">
+        <button class="treat" data-open="albumView" aria-label="สมุดภาพ">
           <span class="treat-art mini cover-album">
             <svg class="photo-icon" viewBox="0 0 120 104" aria-hidden="true">
               <rect x="16" y="8" width="88" height="70" rx="8" fill="#ffc2d1" transform="rotate(-9 60 43)" />
@@ -116,6 +116,13 @@
           </span>
           <!-- <span class="treat-name">สมุดภาพ</span> -->
         </button>
+      </div>
+
+      <!-- ปุ่มหมุนเลือกของขวัญ (จุดสร้างใน script.js) -->
+      <div class="picker" id="picker">
+        <button class="pill round" id="treatPrev" aria-label="ของชิ้นก่อนหน้า">‹</button>
+        <div class="dots" id="treatDots"></div>
+        <button class="pill round" id="treatNext" aria-label="ของชิ้นถัดไป">›</button>
       </div>
 
       <button class="replay" id="replay">ให้ซานต้ามาอีกรอบ</button>

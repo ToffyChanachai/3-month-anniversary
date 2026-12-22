@@ -759,6 +759,7 @@ giftBox.onclick = async () => {
   const me = visit;
   say('');
   delivery.classList.add('opened');
+  ring.spinIn();
   heartBurst();
   santa.className = 'santa arrive walking leave';
   await wait(5200);
@@ -898,13 +899,136 @@ function closeView(view) {
   if (view.close) view.close();
   else view.removeAttribute('open');
 }
-document.querySelectorAll('.treat').forEach(btn => {
-  btn.onclick = () => {
-    cardBook.go(0);                   // always start from the cover
-    albumBook.go(0);
-    openView(byId(btn.dataset.open));
+
+function openTreat(btn) {
+  cardBook.go(0);                     // always start from the cover
+  albumBook.go(0);
+  openView(byId(btn.dataset.open));
+}
+
+// ---------- Ring selector: swipe, arrows, dots or a tap spins the gifts around ----------
+const ring = (() => {
+  const box = byId('treats');
+  const treats = [...box.querySelectorAll('.treat')];
+  const n = treats.length;
+  let turn = 0, target = 0;           // in gifts, not degrees: 1 = the next gift is in front
+  let raf = 0, before = 0, drag = null, dragged = false;
+
+  const front = () => ((Math.round(target) % n) + n) % n;
+
+  const dots = treats.map((treat, i) => {
+    const dot = document.createElement('button');
+    dot.setAttribute('aria-label', treat.getAttribute('aria-label'));
+    dot.onclick = () => bring(i);
+    byId('treatDots').appendChild(dot);
+    return dot;
+  });
+
+  function draw() {
+    treats.forEach((treat, i) => {
+      const a = (i - turn) / n * TAU;
+      const side = Math.sin(a), near = (Math.cos(a) + 1) / 2;       // near: 1 = front, 0 = back
+      treat.style.transform = `translateX(-50%) translateX(calc(var(--ring) * ${side.toFixed(4)}))`
+        + ` translateY(${(-14 * (1 - near)).toFixed(2)}%) scale(${(0.42 + near * 0.58).toFixed(4)})`
+        + ` perspective(900px) rotateY(${(side * 38).toFixed(2)}deg)`;
+      treat.style.zIndex = Math.round(near * 100);
+      treat.style.filter = near > 0.98 ? '' : `brightness(${(0.45 + near * 0.55).toFixed(3)})`;
+    });
+  }
+
+  function mark() {
+    const f = front();
+    treats.forEach((treat, i) => treat.classList.toggle('front', i === f));
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', i === f));
+  }
+
+  function step(now) {
+    const dt = Math.max(0, Math.min(0.05, (now - before) / 1000));
+    before = now;
+    turn += (target - turn) * (1 - Math.exp(-dt * 6));
+    if (Math.abs(target - turn) < 0.001) turn = target;
+    draw();
+    raf = turn === target ? 0 : requestAnimationFrame(step);
+  }
+
+  function spinTo(to) {
+    target = to;
+    mark();
+    if (!raf) {
+      before = performance.now();
+      raf = requestAnimationFrame(step);
+    }
+  }
+
+  // turn the short way round
+  function bring(i) {
+    let d = (i - front() + n) % n;
+    if (d > n / 2) d -= n;
+    spinTo(Math.round(target) + d);
+  }
+
+  box.onpointerdown = e => {
+    if (!e.isPrimary || e.button) return;
+    dragged = false;
+    drag = { x: e.clientX, turn, id: e.pointerId, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
   };
-});
+  box.onpointermove = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!dragged) {
+      if (Math.abs(dx) < 8) return;   // still a tap
+      dragged = true;
+      box.setPointerCapture(e.pointerId);
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    const width = Math.min(box.clientWidth * 0.5, 260);             // drag distance for one gift
+    const ms = e.timeStamp - drag.lastT;
+    if (ms > 0) drag.v = (drag.lastX - e.clientX) / width / ms;
+    drag.lastX = e.clientX;
+    drag.lastT = e.timeStamp;
+    turn = target = drag.turn - dx / width;
+    draw();
+    mark();
+  };
+  box.onpointerup = box.onpointercancel = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (dragged) {
+      // a quick flick carries on to the next gift, one gift per swipe at most
+      const from = Math.round(drag.turn);
+      const flick = e.timeStamp - drag.lastT < 80 ? drag.v * 180 : 0;
+      spinTo(Math.max(from - 1, Math.min(from + 1, Math.round(turn + flick))));
+    }
+    drag = null;
+  };
+
+  treats.forEach((treat, i) => {
+    treat.onclick = () => {
+      if (dragged) { dragged = false; return; }
+      if (i === front()) openTreat(treat);
+      else bring(i);
+    };
+  });
+  byId('treatPrev').onclick = () => spinTo(Math.round(target) - 1);
+  byId('treatNext').onclick = () => spinTo(Math.round(target) + 1);
+  document.addEventListener('keydown', e => {
+    if (!delivery.classList.contains('opened') || document.querySelector('.view[open]')) return;
+    if (e.key === 'ArrowRight') spinTo(Math.round(target) + 1);
+    if (e.key === 'ArrowLeft') spinTo(Math.round(target) - 1);
+  });
+
+  draw();
+  mark();
+  return {
+    // one full turn as the gifts come out of the box, ending on the first one
+    spinIn() {
+      turn = -n;
+      draw();
+      spinTo(0);
+    },
+  };
+})();
+
 document.querySelectorAll('.view').forEach(view => {
   view.querySelector('.close').onclick = () => closeView(view);
   view.onclick = e => { if (e.target === view) closeView(view); };   // tap outside
